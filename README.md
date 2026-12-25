@@ -1,23 +1,23 @@
 # DeguOS 26
 
-**A modern, lightweight Debian-based Linux distribution powered by KDE Plasma.**
+**Beyond Today's Technology.**
 
-DeguOS is a customized Debian 13 experience featuring a carefully selected collection of KDE applications, custom artwork, icon themes, and a personalized boot and login experience.
+DeguOS is a Debian 13-based Linux distribution designed to provide a modern desktop experience with KDE Plasma, carefully selected applications, custom artwork, and a clean interface.
 
-## ✨ Features
+## Features
 
-- **Base System:** Debian 13 (Trixie)
-- **Desktop Environment:** KDE Plasma 6
-- **Display Server:** Wayland
-- **Display Manager:** SDDM
-- **Bootloader:** GRUB with Stylish theme
-- **Icon Theme:** Kaze Dark
-- **Login Theme:** SilentSDDM
-- **Wallpapers:** Official DeguOS Wallpapers
-- **Package Management:** APT and Flatpak
-- **Software Store:** KDE Discover
+- Debian 13 (Trixie) base
+- KDE Plasma 6 desktop
+- Wayland support
+- SDDM login manager
+- GRUB Stylish boot theme
+- SilentSDDM login theme
+- Kaze Dark icon theme
+- Custom DeguOS wallpapers
+- APT and Flatpak support
+- KDE Discover software center
 
-## 🖥️ Included Applications
+## Included Applications
 
 | Application | Purpose |
 |---|---|
@@ -27,106 +27,100 @@ DeguOS is a customized Debian 13 experience featuring a carefully selected colle
 | Okular | Document Viewer |
 | Ark | Archive Manager |
 | Spectacle | Screenshot Tool |
-| KDE System Settings | System Configuration |
+| System Settings | Desktop Configuration |
 | Plasma System Monitor | System Monitoring |
 | Discover | Software Center |
 | Firefox ESR | Web Browser |
 | Haruna | Media Player |
 | KWrite | Text Editor |
 | Sweeper | System Cleaner |
-| Bluetooth | Bluedevil |
-| Power Management | PowerDevil |
+| Bluedevil | Bluetooth Management |
+| PowerDevil | Power Management |
 
-## 🎨 DeguOS Artwork
-
-DeguOS includes its own visual identity:
-
-- **Kaze Dark:** Custom icon theme.
-- **GRUB Stylish:** Customized boot menu.
-- **SilentSDDM:** Modern login screen.
-- **DeguOS Wallpapers:** Official desktop backgrounds.
-
-### Official Repositories
-
+##  Repositories
 - [DeguOS Wallpapers](https://github.com/deguos/wallpapers)
 - [Kaze Icon Theme](https://github.com/2O48/Kaze)
 - [GRUB Themes](https://github.com/vinceliuice/grub2-themes)
 - [SilentSDDM](https://github.com/uiriansan/SilentSDDM)
 
-## ⚙️ Installation
+## Installation
 
-### Requirements
+### 1. Clone the DMPSS repository
 
-- Debian 13 (Trixie), CLI installation.
-- Internet connection.
-- Root access.
-- Compatible graphics hardware.
+```bash
+git clone https://github.com/deguos/DMPSS.git
+```
 
-### Step 1: Download the installer
-
-Download `install-deguos.sh` from this repository.
-
-### Step 2: Run the installer
-
-Open your Debian terminal and execute:
+### 2. Switch to root
 
 ```bash
 su -
+```
+
+### 3. Create the installation script
+
+```bash
 nano install-deguos.sh
+```
+
+Paste the installation script into the editor, then save using `Ctrl + O`, press `Enter`, and exit with `Ctrl + X`.
+
+### 4. Make the script executable
+
+```bash
 chmod +x install-deguos.sh
+```
+
+### 5. Run the installer
+
+```bash
 ./install-deguos.sh
 ```
 
-Paste the installation script into the file, save it, and execute it.
+**Note:** Run these commands from the directory containing `install-deguos.sh`. If the script is inside the cloned DMPSS folder, enter that folder first using `cd DMPSS`.
 
-The installer will configure KDE Plasma, install applications, download DeguOS artwork, configure themes, and enable essential services.
+## Software Management
 
-### Step 3: Reboot
+DeguOS supports:
 
-The installer will ask whether you want to reboot. Confirm when installation is complete.
+- APT for Debian packages.
+- Flatpak for additional applications.
+- KDE Discover for graphical software management.
 
-## 📦 Software Management
+Flathub:
 
-DeguOS uses:
+```bash
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
 
-- **APT:** Debian package management.
-- **Flatpak:** Additional application distribution.
-- **Discover:** Graphical software management.
-
-Flathub is configured automatically by the installer.
-
-## 🛠️ Technology Stack
+## Technology
 
 | Component | Technology |
 |---|---|
-| Linux Distribution Base | Debian 13 |
-| Desktop Environment | KDE Plasma |
-| Window Manager | KWin |
+| Base | Debian 13 |
+| Desktop | KDE Plasma 6 |
 | Display Server | Wayland |
+| Window Manager | KWin |
 | Display Manager | SDDM |
 | Bootloader | GRUB |
 | Package Manager | APT |
-| Additional Packages | Flatpak |
+| Additional Apps | Flatpak |
 
-## ⚠️ Important Notes
+## Important Notes
 
-- This installer is intended for a fresh Debian 13 CLI installation.
-- A working internet connection is required.
+- A fresh Debian 13 CLI installation is recommended.
+- An active internet connection is required.
 - Back up important data before installation.
-- Test the SilentSDDM theme before using it as your permanent login screen.
-- Keep a working GRUB recovery option.
-- Custom themes do not remove all original Debian and KDE theme files.
-- Hardware compatibility and performance depend on your system.
+- Test the SDDM theme before using it as your default login screen.
+- Keep original GRUB and SDDM themes as recovery options.
 
-## 📜 Credits
+## Credits
 
-DeguOS builds upon the work of the Debian, KDE, and open-source communities.
+DeguOS uses and builds upon open-source projects. Thanks to the developers and communities behind Debian, KDE Plasma, Kaze, GRUB Themes, and SilentSDDM.
 
-Special thanks to the developers of Kaze, GRUB2 Themes, and SilentSDDM.
+## License
 
-## 📄 License
-
-DeguOS installation scripts and original artwork are distributed under the license specified in their respective repositories. Third-party components retain their original licenses.
+Licensing for DeguOS components and bundled third-party projects may differ. Check each project's license before redistribution.
 
 ---
 
