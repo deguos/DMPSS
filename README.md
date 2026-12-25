@@ -1,8 +1,6 @@
 # DeguOS 26
 
-**Beyond Today's Technology.**
-
-DeguOS is a Debian 13-based Linux distribution designed to provide a modern desktop experience with KDE Plasma, carefully selected applications, custom artwork, and a clean interface.
+**DeguOS Plasma Edition Scrip**
 
 ## Features
 
@@ -106,22 +104,6 @@ flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.f
 | Package Manager | APT |
 | Additional Apps | Flatpak |
 
-## Important Notes
+## Thanks
 
-- A fresh Debian 13 CLI installation is recommended.
-- An active internet connection is required.
-- Back up important data before installation.
-- Test the SDDM theme before using it as your default login screen.
-- Keep original GRUB and SDDM themes as recovery options.
 
-## Credits
-
-DeguOS uses and builds upon open-source projects. Thanks to the developers and communities behind Debian, KDE Plasma, Kaze, GRUB Themes, and SilentSDDM.
-
-## License
-
-Licensing for DeguOS components and bundled third-party projects may differ. Check each project's license before redistribution.
-
----
-
-**DeguOS 26 — Beyond Today's Technology.**
