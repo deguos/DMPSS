@@ -1,32 +1,49 @@
-
+```bash
 #!/bin/bash
-set -e
+set -Eeuo pipefail
 
-# ==========================================
-# DeguOS 26 - Minimal KDE Plasma Installation
-# Base: Debian 13
-# ==========================================
+# ==========================================================
+# DeguOS 26 (ABASAN AL-KABIRA)- Minimal KDE Plasma Installer
+# ==========================================================
 
-if [ "$EUID" -ne 0 ]; then
-    echo "Please run as root: su -"
+if [[ "$EUID" -ne 0 ]]; then
+    echo "Please run as root:"
+    echo "su -"
     exit 1
 fi
 
-WORKDIR=$(mktemp -d)
+WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
 
-echo "Updating Debian packages..."
+# DeguOS repositories
+KAZE_REPO="https://github.com/deguos/Kaze.git"
+WALLPAPER_REPO="https://github.com/deguos/wallpapers.git"
+GRUB_REPO="https://github.com/deguos/grub2-themes.git"
+SDDM_REPO="https://github.com/deguos/SilentSDDM.git"
+
+echo "=========================================="
+echo "       DEGUOS 26 ABASAN AL-KABIRA"
+echo "=========================================="
+
+# ==========================================
+# UPDATE SYSTEM
+# ==========================================
+
+echo "[1/9] Updating Debian packages..."
+
 apt update
 
 # ==========================================
 # KDE PLASMA AND APPLICATIONS
 # ==========================================
 
-echo "Installing DeguOS KDE Plasma..."
+echo "[2/9] Installing KDE Plasma and applications..."
 
 apt install -y --no-install-recommends \
     git \
     imagemagick \
+    fontconfig \
+    libkf6config-bin \
     plasma-desktop \
     plasma-workspace \
     plasma-workspace-wayland \
@@ -59,28 +76,30 @@ apt install -y --no-install-recommends \
     qt6-image-formats-plugins
 
 # ==========================================
-# KAZE ICON THEME
+# KAZE DARK ICON THEME
 # ==========================================
 
-echo "Downloading Kaze icon theme..."
+echo "[3/9] Installing Kaze Dark icons..."
 
-git clone --depth 1 \
-    https://github.com/2O48/Kaze.git \
-    "$WORKDIR/Kaze"
+git clone --depth 1 "$KAZE_REPO" "$WORKDIR/Kaze"
+
+if [[ ! -d "$WORKDIR/Kaze/Kaze-dark" ]]; then
+    echo "ERROR: Kaze-dark directory was not found."
+    exit 1
+fi
 
 install -d /usr/share/icons
-
 cp -a "$WORKDIR/Kaze/Kaze-dark" /usr/share/icons/
 
-echo "Setting Kaze-dark as default..."
-
+# Set Kaze Dark as the default icon theme
+install -d /etc/xdg
 kwriteconfig6 \
     --file /etc/xdg/kdeglobals \
     --group Icons \
     --key Theme Kaze-dark
 
+# Set default icon theme for new users
 install -d /etc/skel/.config
-
 kwriteconfig6 \
     --file /etc/skel/.config/kdeglobals \
     --group Icons \
@@ -90,11 +109,9 @@ kwriteconfig6 \
 # DEGUOS WALLPAPERS
 # ==========================================
 
-echo "Downloading DeguOS wallpapers..."
+echo "[4/9] Installing DeguOS wallpapers..."
 
-git clone --depth 1 \
-    https://github.com/deguos/wallpapers.git \
-    "$WORKDIR/wallpapers"
+git clone --depth 1 "$WALLPAPER_REPO" "$WORKDIR/wallpapers"
 
 install -d /usr/share/backgrounds/deguos
 
@@ -107,13 +124,14 @@ find "$WORKDIR/wallpapers" -type f \
 # GRUB STYLISH THEME
 # ==========================================
 
-echo "Downloading GRUB themes..."
+echo "[5/9] Installing DeguOS GRUB Stylish theme..."
 
-git clone --depth 1 \
-    https://github.com/vinceliuice/grub2-themes.git \
-    "$WORKDIR/grub2-themes"
+git clone --depth 1 "$GRUB_REPO" "$WORKDIR/grub2-themes"
 
-echo "Installing GRUB Stylish..."
+if [[ ! -f "$WORKDIR/grub2-themes/install.sh" ]]; then
+    echo "ERROR: GRUB install.sh was not found."
+    exit 1
+fi
 
 chmod +x "$WORKDIR/grub2-themes/install.sh"
 
@@ -123,31 +141,23 @@ chmod +x "$WORKDIR/grub2-themes/install.sh"
 # SILENT SDDM THEME
 # ==========================================
 
-echo "Downloading SilentSDDM..."
+echo "[6/9] Installing DeguOS SilentSDDM theme..."
 
-git clone --depth 1 \
-    https://github.com/uiriansan/SilentSDDM.git \
-    "$WORKDIR/SilentSDDM"
+git clone --depth 1 "$SDDM_REPO" "$WORKDIR/SilentSDDM"
 
-echo "Installing SilentSDDM..."
+SDDM_THEME="/usr/share/sddm/themes/silent"
 
-install -d /usr/share/sddm/themes/silent
+install -d "$SDDM_THEME"
+cp -a "$WORKDIR/SilentSDDM"/. "$SDDM_THEME"/
 
-cp -a "$WORKDIR/SilentSDDM/." \
-    /usr/share/sddm/themes/silent/
-
-echo "Installing SilentSDDM fonts..."
-
-if [ -d /usr/share/sddm/themes/silent/fonts ]; then
+# Install theme fonts
+if [[ -d "$SDDM_THEME/fonts" ]]; then
     install -d /usr/share/fonts
-    cp -a /usr/share/sddm/themes/silent/fonts/. \
-        /usr/share/fonts/
+    cp -a "$SDDM_THEME/fonts"/. /usr/share/fonts/
+    fc-cache -f
 fi
 
-fc-cache -f
-
-echo "Configuring SilentSDDM..."
-
+# Configure SilentSDDM
 install -d /etc/sddm.conf.d
 
 cat > /etc/sddm.conf.d/99-deguos-theme.conf <<'EOF'
@@ -159,11 +169,15 @@ GreeterEnvironment=QML2_IMPORT_PATH=/usr/share/sddm/themes/silent/components/,QT
 Current=silent
 EOF
 
+echo "SilentSDDM installed."
+echo "IMPORTANT: Test the login theme before rebooting:"
+echo "cd $SDDM_THEME && ./test.sh"
+
 # ==========================================
-# FLATHUB
+# FLATPAK AND FLATHUB
 # ==========================================
 
-echo "Adding Flathub repository..."
+echo "[7/9] Configuring Flatpak and Flathub..."
 
 flatpak remote-add --if-not-exists flathub \
     https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -172,7 +186,7 @@ flatpak remote-add --if-not-exists flathub \
 # SYSTEM SERVICES
 # ==========================================
 
-echo "Enabling essential services..."
+echo "[8/9] Enabling system services..."
 
 systemctl enable NetworkManager
 systemctl enable sddm
@@ -182,20 +196,25 @@ systemctl set-default graphical.target
 # COMPLETION
 # ==========================================
 
+echo "[9/9] Installation completed."
+
 echo "=========================================="
-echo "       DEGUOS 26 INSTALLATION COMPLETE"
+echo "       DEGUOS 26 ABASAN AL-KABIRA"
 echo "=========================================="
-echo "KDE Plasma: Installed"
-echo "Kaze Dark: Installed"
-echo "DeguOS Wallpapers: Installed if available"
-echo "GRUB Stylish: Installed"
-echo "SilentSDDM: Installed and configured"
-echo "Flathub: Configured"
+echo "Desktop: KDE Plasma 6"
+echo "Session: Wayland"
+echo "Display Manager: SDDM"
+echo "Icons: Kaze Dark"
+echo "Wallpapers: DeguOS"
+echo "Boot Theme: GRUB Stylish"
+echo "Login Theme: SilentSDDM"
+echo "Software: APT + Flatpak"
 echo "=========================================="
 
 echo "IMPORTANT:"
-echo "Test SilentSDDM before rebooting."
-echo "Run the theme's test.sh from its repository."
+echo "1. Test SilentSDDM before rebooting."
+echo "2. Check GRUB configuration before restarting."
+echo "3. Keep a recovery option available."
 echo "=========================================="
 
 read -r -p "Reboot now? [y/N] " answer
@@ -203,3 +222,4 @@ read -r -p "Reboot now? [y/N] " answer
 if [[ "$answer" =~ ^[Yy]$ ]]; then
     reboot
 fi
+```
