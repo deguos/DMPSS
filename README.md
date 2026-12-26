@@ -141,8 +141,3 @@ https://dl.flathub.org/repo/flathub.flatpakrepo
 **Desktop:** KDE Plasma 6  
 
 ## Thanks
-
-
----
-
-**DeguOS 26 — Beyond Today's Technology.**
