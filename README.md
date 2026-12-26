@@ -1,5 +1,4 @@
-# DeguOS 26 (ABASAN AL-KABIRA)
-### Minimal KDE Plasma Installer
+#  ABASAN AL-KABIRA PLASMA DESKTOP
 
 ## Features
 
@@ -40,10 +39,10 @@
 
 | Project | Repository |
 |---|---|
-| DMPSS Installer | [DMPSS](https://github.com/deguos/DMPSS) |
+| AAKPD Installer | [AAKPD](https://github.com/deguos/aakpd) |
 | Wallpapers | [DeguOS Wallpapers](https://github.com/deguos/wallpapers) |
-| Icon Theme | [Kaze](https://github.com/deguos/Kaze) |
-| GRUB Theme | [DeguOS GRUB Themes](https://github.com/deguos/grub2-themes) |
+| Icon Theme | [Reversal-icon-theme](https://github.com/deguos/Reversal-icon-theme) |
+| GRUB Theme | [GRUB-2-Themes](https://github.com/deguos/grub2-themes) |
 | Login Theme | [SilentSDDM](https://github.com/deguos/SilentSDDM) |
 
 ## Installation
@@ -54,16 +53,16 @@
 - Root access
 - A system capable of running KDE Plasma 6
 
-### 1. Clone the DMPSS repository
+### 1. Clone the AAKPD repository
 
 ```bash
-git clone https://github.com/deguos/DMPSS.git
+git clone https://github.com/deguos/aakpd.git
 ```
 
 ### 2. Enter the repository directory
 
 ```bash
-cd DMPSS
+cd AAKPD
 ```
 
 ### 3. Switch to root
@@ -72,15 +71,15 @@ cd DMPSS
 su -
 ```
 
-### 4. Return to the DMPSS directory
+### 4. Return to the AAKPD directory
 
-After switching to root, navigate back to the directory where you cloned DMPSS:
+After switching to root, navigate back to the directory where you cloned AAKPD:
 
 ```bash
-cd /path/to/DMPSS
+cd /path/to/AAKPD
 ```
 
-Replace `/path/to/DMPSS` with the actual location of your cloned repository.
+Replace `/path/to/AAKPD` with the actual location of your cloned repository.
 
 ### 5. Run the installer
 
