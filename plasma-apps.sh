@@ -3,68 +3,84 @@
 
 # ==========================================================
 # deguOS 26 — KDE Plasma Applications Installer
-# Debian 13 (Trixie)
+# Base: Debian 13 (Trixie)
+# Desktop: KDE Plasma 6
 # Maintainer: Awaiz Azam
 # ==========================================================
 
 set -Eeuo pipefail
 
-# Root permission check
-if [[ "$EUID" -ne 0 ]]; then
-    if command -v sudo >/dev/null 2>&1; then
-        exec sudo -E bash "$0" "$@"
-    fi
+readonly SCRIPT_NAME="deguOS Plasma Applications"
 
-    echo "ERROR: Run this script as root."
+# ----------------------------------------------------------
+# Root check
+# ----------------------------------------------------------
+
+if [[ "$EUID" -ne 0 ]]; then
+    echo "ERROR: Please run this script as root."
     exit 1
 fi
 
 echo "=========================================="
-echo " deguOS 26 — Plasma Applications"
+echo " $SCRIPT_NAME"
 echo "=========================================="
 
-# Enable automatic time synchronization when available
+# ----------------------------------------------------------
+# Step 1: System clock synchronization
+# ----------------------------------------------------------
+
+echo
+echo "[1/3] Synchronizing system clock..."
+
 if command -v timedatectl >/dev/null 2>&1; then
-    timedatectl set-ntp true 2>/dev/null || true
+    timedatectl set-ntp true || true
+else
+    echo "ERROR: timedatectl is unavailable."
+    exit 1
 fi
 
-echo
-echo "[1/3] Checking system clock..."
+SYNCED=false
 
-date -u
-
-echo
-echo "[2/3] Updating APT package indexes..."
-
-# Retry temporary repository/signature timing errors.
-APT_UPDATED=false
-
-for attempt in 1 2 3; do
-    echo "APT update attempt: $attempt/3"
-
-    if apt-get \
-        -o Acquire::Retries=3 \
-        -o Acquire::http::Timeout=30 \
-        update; then
-        APT_UPDATED=true
+for attempt in {1..60}; do
+    if [[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == "yes" ]]; then
+        SYNCED=true
         break
     fi
 
-    if [[ "$attempt" -lt 3 ]]; then
-        echo "APT update failed. Retrying in 30 seconds..."
-        sleep 30
-    fi
+    sleep 1
 done
 
-if [[ "$APT_UPDATED" != true ]]; then
-    echo
-    echo "ERROR: APT update failed."
-    echo "Check system time, NTP synchronization and Debian repository signatures."
+date -u
+
+if [[ "$SYNCED" != true ]]; then
+    echo "ERROR: System clock is not synchronized."
+    echo "Check NTP service and your virtual machine clock."
     exit 1
 fi
 
+echo "System clock synchronized."
+
+# ----------------------------------------------------------
+# Step 2: Update APT repositories
+# ----------------------------------------------------------
+
 echo
-echo "[3/3] Installing KDE Plasma applications..."
+echo "[2/3] Updating APT repositories..."
+
+apt-get \
+    -o APT::Update::Error-Mode=any \
+    -o Acquire::Retries=3 \
+    -o Acquire::http::Timeout=30 \
+    update
+
+echo "APT repositories updated successfully."
+
+# ----------------------------------------------------------
+# Step 3: Install KDE Plasma applications
+# ----------------------------------------------------------
+
+echo
+echo "[3/3] Installing KDE Plasma 6..."
 
 apt-get install -y --no-install-recommends \
     git \
@@ -73,7 +89,6 @@ apt-get install -y --no-install-recommends \
     libkf6config-bin \
     plasma-desktop \
     plasma-workspace \
-    plasma-workspace-wayland \
     kwin-wayland \
     sddm \
     systemsettings \
@@ -83,7 +98,7 @@ apt-get install -y --no-install-recommends \
     gwenview \
     okular \
     ark \
-    spectacle \
+    kde-spectacle \
     plasma-systemmonitor \
     plasma-discover \
     plasma-discover-backend-flatpak \
@@ -102,7 +117,12 @@ apt-get install -y --no-install-recommends \
     qml6-module-qtmultimedia \
     qt6-image-formats-plugins
 
+# ----------------------------------------------------------
+# Completion
+# ----------------------------------------------------------
+
 echo
 echo "=========================================="
-echo " Plasma installation completed!"
+echo " Installation completed successfully!"
+echo " deguOS 26 — KDE Plasma 6"
 echo "=========================================="
